@@ -1,4 +1,4 @@
-import { fetchLivesFeed, getSecondsUntilNextDailySync } from '../src/utils/youtubeLives';
+import { fetchLivesFeed, getSecondsUntilNextDailySync } from '../src/utils/youtubeLives.ts';
 
 interface ServerlessRequest {
   method?: string;
