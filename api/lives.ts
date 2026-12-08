@@ -65,9 +65,11 @@ export default async function handler(req: ServerlessRequest, res: ServerlessRes
     }
 
     return res.status(200).json(data);
-  } catch {
-    return res.status(502).json({
-      error: 'No se pudieron consultar los directos de YouTube en este momento.',
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return res.status(500).json({
+      error: 'Error interno en Vercel Function',
+      details: msg,
     });
   }
 }
