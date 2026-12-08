@@ -55,8 +55,8 @@ export default async function handler(req: ServerlessRequest, res: ServerlessRes
     });
   }
 
-  if (req.method && req.method !== 'GET') {
-    return sendResponse(res, 405, { error: 'Método no permitido' }, { Allow: 'GET' });
+  if (req.method && req.method !== 'GET' && req.method !== 'HEAD') {
+    return sendResponse(res, 405, { error: 'Método no permitido' }, { Allow: 'GET, HEAD' });
   }
 
   try {

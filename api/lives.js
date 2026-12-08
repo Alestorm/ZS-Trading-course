@@ -798,8 +798,8 @@ async function handler(req, res) {
       "Access-Control-Allow-Headers": "Content-Type, Cache-Control"
     });
   }
-  if (req.method && req.method !== "GET") {
-    return sendResponse(res, 405, { error: "M\xE9todo no permitido" }, { Allow: "GET" });
+  if (req.method && req.method !== "GET" && req.method !== "HEAD") {
+    return sendResponse(res, 405, { error: "M\xE9todo no permitido" }, { Allow: "GET, HEAD" });
   }
   try {
     let queryParams = {};
