@@ -20,6 +20,7 @@ import {
   groupVideosByCategory,
   normalizeSearchText,
 } from './filterVideos';
+import { getDisplayYear, getSeasonalThemeForDate } from './seasonalTheme';
 import {
   parseWatchHistory,
   addVideoToHistoryList,
@@ -477,4 +478,40 @@ test('daily lives sync boundary triggers at 18:05 UTC (2:05 PM GMT-4 / 1:05 PM N
   });
   assert.equal(nyFormatter.format(new Date(Date.UTC(2026, 6, 15, 18, 5, 0))), '14:05');
   assert.equal(nyFormatter.format(new Date(Date.UTC(2026, 11, 8, 18, 5, 0))), '13:05');
+});
+
+test('getSeasonalThemeForDate activates Christmas Dec 20-29 and New Year Dec 30-Jan 2 every year', () => {
+  // Standard dates outside holiday windows
+  assert.equal(getSeasonalThemeForDate(new Date(2026, 0, 3)), 'none');
+  assert.equal(getSeasonalThemeForDate(new Date(2026, 6, 15)), 'none');
+  assert.equal(getSeasonalThemeForDate(new Date(2026, 11, 19)), 'none');
+
+  // Christmas window: Dec 20 through Dec 29 inclusive
+  assert.equal(getSeasonalThemeForDate(new Date(2026, 11, 20)), 'christmas');
+  assert.equal(getSeasonalThemeForDate(new Date(2026, 11, 25)), 'christmas');
+  assert.equal(getSeasonalThemeForDate(new Date(2026, 11, 29)), 'christmas');
+
+  // New Year window: Dec 30 through Jan 2 of next year inclusive
+  assert.equal(getSeasonalThemeForDate(new Date(2026, 11, 30)), 'newyear');
+  assert.equal(getSeasonalThemeForDate(new Date(2026, 11, 31)), 'newyear');
+  assert.equal(getSeasonalThemeForDate(new Date(2027, 0, 1)), 'newyear');
+  assert.equal(getSeasonalThemeForDate(new Date(2027, 0, 2)), 'newyear');
+
+  // Back to standard on Jan 3
+  assert.equal(getSeasonalThemeForDate(new Date(2027, 0, 3)), 'none');
+
+  // Verify repeats identically in future years
+  assert.equal(getSeasonalThemeForDate(new Date(2030, 11, 19)), 'none');
+  assert.equal(getSeasonalThemeForDate(new Date(2030, 11, 20)), 'christmas');
+  assert.equal(getSeasonalThemeForDate(new Date(2030, 11, 29)), 'christmas');
+  assert.equal(getSeasonalThemeForDate(new Date(2030, 11, 30)), 'newyear');
+  assert.equal(getSeasonalThemeForDate(new Date(2031, 0, 2)), 'newyear');
+  assert.equal(getSeasonalThemeForDate(new Date(2031, 0, 3)), 'none');
+
+  // Dynamic logo year flips cleanly from 2026 to 2027 at midnight Jan 1
+  assert.equal(getDisplayYear(new Date(2026, 11, 21)), 2026);
+  assert.equal(getDisplayYear(new Date(2026, 11, 31)), 2026);
+  assert.equal(getDisplayYear(new Date(2027, 0, 1)), 2027);
+  assert.equal(getDisplayYear(new Date(2030, 11, 31)), 2030);
+  assert.equal(getDisplayYear(new Date(2031, 0, 1)), 2031);
 });

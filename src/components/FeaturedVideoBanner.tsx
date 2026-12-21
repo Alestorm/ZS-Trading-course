@@ -1,8 +1,11 @@
 import React from 'react';
 import { CheckCircle2, ExternalLink, Heart, Play } from 'lucide-react';
 import { EnrichedVideo } from '../types/video';
+import type { SeasonalTheme } from '../utils/seasonalTheme';
 import { formatDuration, formatViewCount, getResourceType } from '../utils/youtube';
 import { YouTubeThumbnail } from './YouTubeThumbnail';
+import { FestiveHollyBadge, FestiveSnowEdge } from './ChristmasOverlay';
+import { NewYearGoldEdge, NewYearSparkleBadge } from './NewYearOverlay';
 
 interface FeaturedVideoBannerProps {
   video: EnrichedVideo;
@@ -11,6 +14,7 @@ interface FeaturedVideoBannerProps {
   isFavorite: boolean;
   queueVideos: EnrichedVideo[];
   watchedIds: ReadonlySet<number>;
+  season?: SeasonalTheme;
   onWatch: (videoId: number) => void;
   onToggleFavorite: (videoId: number) => void;
 }
@@ -22,6 +26,7 @@ export const FeaturedVideoBanner: React.FC<FeaturedVideoBannerProps> = ({
   isFavorite,
   queueVideos,
   watchedIds,
+  season = 'none',
   onWatch,
   onToggleFavorite,
 }) => {
@@ -29,8 +34,20 @@ export const FeaturedVideoBanner: React.FC<FeaturedVideoBannerProps> = ({
     <section
       aria-label={isLastWatched ? 'Último video visto y ruta siguiente' : 'Clase destacada y ruta siguiente'}
       data-testid="featured-banner"
-      className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-4 sm:p-5"
+      className="relative rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-4 sm:p-5"
     >
+      {season === 'christmas' && (
+        <>
+          <FestiveSnowEdge />
+          <FestiveHollyBadge className="absolute -top-3 -right-2 z-10 h-6 w-10 rotate-12 drop-shadow-sm" />
+        </>
+      )}
+      {season === 'newyear' && (
+        <>
+          <NewYearGoldEdge />
+          <NewYearSparkleBadge className="absolute -top-3 -right-2 z-10 h-6 w-10 rotate-6 drop-shadow-sm" />
+        </>
+      )}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Next in Route Queue */}
         <div className="lg:col-span-5 order-2 lg:order-1">

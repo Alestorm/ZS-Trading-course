@@ -9,6 +9,9 @@ import {
 } from 'lucide-react';
 import { Category, CategoryProgress } from '../types/video';
 import { formatCategoryDisplayName } from '../data/catalog';
+import type { SeasonalTheme } from '../utils/seasonalTheme';
+import { FestiveHollyBadge, FestiveSnowEdge } from './ChristmasOverlay';
+import { NewYearGoldEdge, NewYearSparkleBadge } from './NewYearOverlay';
 
 interface StudyProgressWidgetProps {
   watchedCount: number;
@@ -23,6 +26,7 @@ interface StudyProgressWidgetProps {
   onFilterUnwatched: () => void;
   onExportBackup: () => void;
   onImportBackup: (file: File) => Promise<{ ok: boolean; message: string }>;
+  season?: SeasonalTheme;
 }
 
 export const StudyProgressWidget: React.FC<StudyProgressWidgetProps> = ({
@@ -38,6 +42,7 @@ export const StudyProgressWidget: React.FC<StudyProgressWidgetProps> = ({
   onFilterUnwatched,
   onExportBackup,
   onImportBackup,
+  season = 'none',
 }) => {
   const [showCategoryBreakdown, setShowCategoryBreakdown] = useState(false);
   const [backupFeedback, setBackupFeedback] = useState<{ ok: boolean; message: string } | null>(
@@ -71,8 +76,16 @@ export const StudyProgressWidget: React.FC<StudyProgressWidgetProps> = ({
   return (
     <section
       aria-label="Progreso de estudio"
-      className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-5 flex flex-col gap-4"
+      className={`relative rounded-xl border bg-white dark:bg-zinc-900/40 p-5 flex flex-col gap-4 ${
+        season === 'christmas'
+          ? 'border-red-200/80 dark:border-red-500/25 shadow-[0_10px_28px_-18px_rgba(220,38,38,0.28)]'
+          : season === 'newyear'
+            ? 'border-amber-300/80 dark:border-amber-400/30 shadow-[0_12px_30px_-18px_rgba(234,179,8,0.34)]'
+            : 'border-zinc-200 dark:border-zinc-800'
+      }`}
     >
+      {season === 'christmas' && <FestiveSnowEdge />}
+      {season === 'newyear' && <NewYearGoldEdge />}
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display text-sm font-semibold text-zinc-950 dark:text-white">
           Tu progreso
@@ -93,6 +106,12 @@ export const StudyProgressWidget: React.FC<StudyProgressWidgetProps> = ({
         aria-label="Porcentaje completado"
         className="relative mx-auto flex h-36 w-36 items-center justify-center"
       >
+        {season === 'christmas' && (
+          <FestiveHollyBadge className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 h-6 w-10 drop-shadow-sm" />
+        )}
+        {season === 'newyear' && (
+          <NewYearSparkleBadge className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 h-6 w-10 drop-shadow-sm" />
+        )}
         <svg className="h-full w-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
           <circle
             cx="60"

@@ -53,11 +53,57 @@ import { FavoritesPanel } from './components/FavoritesPanel';
 import { RecentHistoryPanel } from './components/RecentHistoryPanel';
 import { RoadmapSection } from './components/RoadmapSection';
 import { LivesSection } from './components/LivesSection';
+import {
+  ChristmasCornerGarland,
+  ChristmasFairyLights,
+  ChristmasSnowfall,
+  FestiveTitleStar,
+} from './components/ChristmasOverlay';
+import {
+  NewYearConfetti,
+  NewYearCornerAccent,
+  NewYearFireworks,
+  NewYearLightsBar,
+  NewYearTitleSparkle,
+} from './components/NewYearOverlay';
+import {
+  SeasonalTheme,
+  getDisplayYear,
+  getSeasonalThemeForDate,
+} from './utils/seasonalTheme';
 
 const BATCH_SIZE = 12;
 
 export default function App() {
   const { theme, setTheme, toggleTheme } = useTheme();
+  const [calendarState, setCalendarState] = useState<{
+    season: SeasonalTheme;
+    year: number;
+  }>(() => {
+    const now = new Date();
+    return {
+      season: getSeasonalThemeForDate(now),
+      year: getDisplayYear(now),
+    };
+  });
+
+  useEffect(() => {
+    const syncCalendar = () => {
+      const now = new Date();
+      const nextSeason = getSeasonalThemeForDate(now);
+      const nextYear = getDisplayYear(now);
+      setCalendarState((prev) =>
+        prev.season === nextSeason && prev.year === nextYear
+          ? prev
+          : { season: nextSeason, year: nextYear }
+      );
+    };
+
+    const intervalId = window.setInterval(syncCalendar, 60 * 1000);
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  const { season, year: displayYear } = calendarState;
   const { history, watchedIds, markAsWatched, unmarkWatched, clearHistory, replaceHistory } =
     useWatchHistory();
   const {
@@ -377,7 +423,27 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-200">
+    <div
+      data-season={season}
+      className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-200"
+    >
+      {season === 'christmas' && (
+        <>
+          <ChristmasSnowfall />
+          <ChristmasFairyLights />
+          <ChristmasCornerGarland />
+        </>
+      )}
+
+      {season === 'newyear' && (
+        <>
+          <NewYearFireworks />
+          <NewYearConfetti />
+          <NewYearLightsBar />
+          <NewYearCornerAccent />
+        </>
+      )}
+
       {/* Clean Sticky Minimalist Tailwind Header */}
       <header className="sticky top-0 z-30 h-14 border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-sm">
         <div className="flex h-full items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6">
@@ -390,7 +456,7 @@ export default function App() {
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-            <BrandLogo hideTextOnMobile />
+            <BrandLogo hideTextOnMobile season={season} year={displayYear} />
 
             {/* Top Section Switcher */}
             <nav
@@ -510,20 +576,26 @@ export default function App() {
           onToggleTheme={toggleTheme}
           mobileOpen={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
+          season={season}
+          year={displayYear}
         />
 
         {/* Main Workspace */}
-        <div className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+        <div className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 ${season !== 'none' ? 'pt-9 pb-6' : 'py-6'}`}>
           <div className="mx-auto max-w-[1380px] space-y-6">
             <div className="space-y-1">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white [text-wrap:balance]">
-                {activeSection === 'lives'
-                  ? 'Lives y Timestamps en Directo'
-                  : activeSection === 'roadmap'
-                    ? 'Roadmap de Estudio'
-                    : selectedCategory
-                      ? formatCategoryDisplayName(selectedCategory.Name)
-                      : 'Videoteca de Trading e Inversión'}
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white [text-wrap:balance] flex items-center gap-2">
+                <span>
+                  {activeSection === 'lives'
+                    ? 'Lives y Timestamps en Directo'
+                    : activeSection === 'roadmap'
+                      ? 'Roadmap de Estudio'
+                      : selectedCategory
+                        ? formatCategoryDisplayName(selectedCategory.Name)
+                        : 'Videoteca de Trading e Inversión'}
+                </span>
+                {season === 'christmas' && <FestiveTitleStar />}
+                {season === 'newyear' && <NewYearTitleSparkle />}
               </h1>
               <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
                 {activeSection === 'lives'
@@ -668,6 +740,7 @@ export default function App() {
                       isFavorite={favoriteIds.has(heroVideo.IdVideo)}
                       queueVideos={queueVideos}
                       watchedIds={watchedIds}
+                      season={season}
                       onWatch={markAsWatched}
                       onToggleFavorite={toggleFavorite}
                     />
@@ -924,6 +997,7 @@ export default function App() {
                       onFilterUnwatched={() => setWatchedFilter('unwatched')}
                       onExportBackup={handleExportBackup}
                       onImportBackup={handleImportBackup}
+                      season={season}
                     />
                     <FavoritesPanel
                       favoriteOrder={favoriteOrder}

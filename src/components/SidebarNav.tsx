@@ -23,6 +23,7 @@ import {
   WatchedFilter,
 } from '../types/video';
 import { LEVEL_LABELS, formatCategoryDisplayName } from '../data/catalog';
+import type { SeasonalTheme } from '../utils/seasonalTheme';
 import { BrandLogo } from './BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -54,6 +55,8 @@ interface SidebarNavProps {
   onToggleTheme: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  season?: SeasonalTheme;
+  year?: number;
 }
 
 export const SidebarNav: React.FC<SidebarNavProps> = ({
@@ -84,6 +87,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   onToggleTheme,
   mobileOpen,
   onCloseMobile,
+  season = 'none',
+  year,
 }) => {
   const isHomeActive =
     activeSection === 'catalog' &&
@@ -499,7 +504,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           >
             <div className="space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                <BrandLogo />
+                <BrandLogo season={season} year={year} />
                 <button
                   type="button"
                   onClick={onCloseMobile}
