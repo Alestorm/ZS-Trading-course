@@ -2,6 +2,7 @@ import { getSeasonalMeta } from '../utils/seasonalTheme.ts';
 
 interface ServerlessRequest {
   method?: string;
+  url?: string;
   headers?: Record<string, string | string[] | undefined>;
 }
 
@@ -31,6 +32,24 @@ function escapeHtmlAttr(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+function sanitizeSearchParams(rawUrl: string | undefined): string {
+  if (!rawUrl) return '';
+  try {
+    const parsed = new URL(rawUrl, 'https://zs-trading-course.vercel.app');
+    // Keep simple alphanumeric cache-busting query keys like ?v=navidad
+    const clean = new URLSearchParams();
+    for (const [k, v] of parsed.searchParams.entries()) {
+      if (/^[a-zA-Z0-9_-]{1,16}$/.test(k) && /^[a-zA-Z0-9_-]{1,32}$/.test(v)) {
+        clean.set(k, v);
+      }
+    }
+    const str = clean.toString();
+    return str ? `?${str}` : '';
+  } catch {
+    return '';
+  }
+}
+
 export default function handler(req: ServerlessRequest, res: ServerlessResponse) {
   if (req.method && req.method !== 'GET' && req.method !== 'HEAD') {
     if (typeof res.setHeader === 'function') {
@@ -55,12 +74,16 @@ export default function handler(req: ServerlessRequest, res: ServerlessResponse)
 
   const origin = `${proto === 'http' ? 'http' : 'https'}://${host}`;
   const meta = getSeasonalMeta(new Date());
-  const imageUrl = `${origin}${meta.imagePath}`;
+  const safeQuery = sanitizeSearchParams(req.url);
+  const pageUrl = `${origin}/${safeQuery}`;
+  const imageUrl = `${origin}${meta.imagePath}?season=${meta.season}-${meta.celebrationYear}`;
+
   const safeTitle = escapeHtmlAttr(meta.title);
   const safeDesc = escapeHtmlAttr(meta.description);
   const safeSiteName = escapeHtmlAttr(meta.siteName);
   const safeImageUrl = escapeHtmlAttr(imageUrl);
-  const safeOrigin = escapeHtmlAttr(`${origin}/`);
+  const safePageUrl = escapeHtmlAttr(pageUrl);
+  const safeCanonical = escapeHtmlAttr(`${origin}/`);
   const safeThemeColor = escapeHtmlAttr(meta.themeColor);
 
   const html = `<!doctype html>
@@ -71,33 +94,38 @@ export default function handler(req: ServerlessRequest, res: ServerlessResponse)
     <title>${safeTitle}</title>
     <meta name="description" content="${safeDesc}" />
     <meta name="theme-color" content="${safeThemeColor}" />
-    <link rel="canonical" href="${safeOrigin}" />
+    <link rel="canonical" href="${safeCanonical}" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="${safeSiteName}" />
-    <meta property="og:url" content="${safeOrigin}" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content="${safePageUrl}" />
     <meta property="og:title" content="${safeTitle}" />
     <meta property="og:description" content="${safeDesc}" />
     <meta property="og:image" content="${safeImageUrl}" />
-    <meta property="og:image:width" content="1280" />
-    <meta property="og:image:height" content="720" />
+    <meta property="og:image:secure_url" content="${safeImageUrl}" />
+    <meta property="og:image:alt" content="${safeTitle}" />
+    <meta property="og:image:width" content="1376" />
+    <meta property="og:image:height" content="768" />
     <meta property="og:image:type" content="image/jpeg" />
 
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="${safePageUrl}" />
     <meta name="twitter:title" content="${safeTitle}" />
     <meta name="twitter:description" content="${safeDesc}" />
     <meta name="twitter:image" content="${safeImageUrl}" />
+    <meta name="twitter:image:alt" content="${safeTitle}" />
   </head>
   <body>
     <h1>${safeTitle}</h1>
     <p>${safeDesc}</p>
-    <p><a href="${safeOrigin}">Abrir ZS Trading Academy</a></p>
+    <p><a href="${safeCanonical}">Abrir ZS Trading Academy</a></p>
   </body>
 </html>`;
 
   if (typeof res.setHeader === 'function') {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
+    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800');
   }
 
   if (typeof res.status === 'function') {
