@@ -20,7 +20,7 @@ import {
   groupVideosByCategory,
   normalizeSearchText,
 } from './filterVideos';
-import { getDisplayYear, getSeasonalThemeForDate } from './seasonalTheme';
+import { getDisplayYear, getSeasonalMeta, getSeasonalThemeForDate } from './seasonalTheme';
 import {
   parseWatchHistory,
   addVideoToHistoryList,
@@ -514,4 +514,28 @@ test('getSeasonalThemeForDate activates Christmas Dec 20-29 and New Year Dec 30-
   assert.equal(getDisplayYear(new Date(2027, 0, 1)), 2027);
   assert.equal(getDisplayYear(new Date(2030, 11, 31)), 2030);
   assert.equal(getDisplayYear(new Date(2031, 0, 1)), 2031);
+
+  // OpenGraph seasonal metadata (Discord / WhatsApp / X previews)
+  const xmasMeta = getSeasonalMeta(new Date(2026, 11, 21));
+  assert.equal(xmasMeta.season, 'christmas');
+  assert.equal(xmasMeta.themeColor, '#dc2626');
+  assert.equal(xmasMeta.imagePath, '/og/christmas.jpg');
+  assert.match(xmasMeta.title, /Navidad 2026/);
+
+  const nyEveMeta = getSeasonalMeta(new Date(2026, 11, 30));
+  assert.equal(nyEveMeta.season, 'newyear');
+  assert.equal(nyEveMeta.celebrationYear, 2027);
+  assert.equal(nyEveMeta.themeColor, '#facc15');
+  assert.equal(nyEveMeta.imagePath, '/og/newyear.jpg');
+  assert.match(nyEveMeta.title, /Año Nuevo 2027/);
+
+  const nyDayMeta = getSeasonalMeta(new Date(2027, 0, 1));
+  assert.equal(nyDayMeta.season, 'newyear');
+  assert.equal(nyDayMeta.celebrationYear, 2027);
+  assert.equal(nyDayMeta.imagePath, '/og/newyear.jpg');
+
+  const stdMeta = getSeasonalMeta(new Date(2027, 2, 15));
+  assert.equal(stdMeta.season, 'none');
+  assert.equal(stdMeta.themeColor, '#18181b');
+  assert.equal(stdMeta.imagePath, '/og/standard.jpg');
 });

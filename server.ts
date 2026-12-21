@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { fetchLivesFeed, getSecondsUntilNextDailySync } from './src/utils/youtubeLives.ts';
+import ogMetaHandler from './src/api/og-meta.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,6 +21,10 @@ function parseQueryInt(value: unknown): number | undefined {
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
+
+  app.get('/api/og-meta', (req: Request, res: Response) => {
+    ogMetaHandler(req, res);
+  });
 
   app.get('/api/lives', async (req: Request, res: Response) => {
     try {

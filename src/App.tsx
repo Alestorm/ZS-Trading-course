@@ -69,6 +69,7 @@ import {
 import {
   SeasonalTheme,
   getDisplayYear,
+  getSeasonalMeta,
   getSeasonalThemeForDate,
 } from './utils/seasonalTheme';
 
@@ -92,6 +93,14 @@ export default function App() {
       const now = new Date();
       const nextSeason = getSeasonalThemeForDate(now);
       const nextYear = getDisplayYear(now);
+      const meta = getSeasonalMeta(now);
+
+      document.title = meta.title;
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', meta.themeColor);
+      }
+
       setCalendarState((prev) =>
         prev.season === nextSeason && prev.year === nextYear
           ? prev
@@ -99,6 +108,7 @@ export default function App() {
       );
     };
 
+    syncCalendar();
     const intervalId = window.setInterval(syncCalendar, 60 * 1000);
     return () => window.clearInterval(intervalId);
   }, []);
