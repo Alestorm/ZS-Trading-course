@@ -1,15 +1,18 @@
 {
-  "rewrites": [
+  "routes": [
     {
-      "source": "/",
+      "src": "^/$",
       "has": [
         {
           "type": "header",
           "key": "user-agent",
-          "value": "(?i).*(discordbot|twitterbot|facebookexternalhit|whatsapp|telegrambot|slackbot|linkedinbot|embedly|applebot|pinterest|skypeuripreview|iframely|googlebot|bingbot).*"
+          "value": ".*([Dd]iscordbot|[Tt]witterbot|[Ff]acebookexternalhit|[Ww]hats[Aa]pp|[Tt]elegram[Bb]ot|[Ss]lackbot|[Ll]inked[Ii]n[Bb]ot|[Ee]mbedly|[Aa]pplebot|[Pp]interest|[Ss]kype[Uu]ri[Pp]review|[Ii]framely|[Gg]ooglebot|[Bb]ingbot).*"
         }
       ],
-      "destination": "/api/og-meta"
+      "dest": "/api/og-meta"
+    },
+    {
+      "handle": "filesystem"
     }
   ]
 }
